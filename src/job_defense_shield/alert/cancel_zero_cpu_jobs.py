@@ -130,7 +130,11 @@ class CancelZeroCpuJobs(Alert):
 
     def _filter_and_add_new_fields(self):
         clus_part = f"{self.cluster} ({super().partitions_str()})"
-        print(f"INFO: Cancellation of jobs with idle CPU-cores on {clus_part} is enabled.")
+        if self.do_not_cancel:
+            mode = "dry run: do_not_cancel is True, so no job is cancelled"
+        else:
+            mode = "jobs WILL be cancelled when run with --email"
+        print(f"INFO: Idle CPU-cores alert on {clus_part} ({mode}).")
         self.lg = self.df.copy()
         self.df = pd.DataFrame()
         ###########################################
@@ -227,8 +231,8 @@ class CancelZeroCpuJobs(Alert):
                     self.sliding_warnings.append(jobid)
                     self.window_util[jobid] = util_warn[jobid]
                     new_cache.append([jobid, now])
-            msg = (f"INFO: Sliding Window: {len(self.sliding_warnings)} warnings, "
-                   f"{len(self.sliding_cancellations)} cancellations.")
+            msg = (f"INFO: Sliding Window: {len(self.sliding_warnings)} jobs to warn, "
+                   f"{len(self.sliding_cancellations)} jobs to cancel.")
             print(msg)
         else:
             new_cache = []
