@@ -1,0 +1,24 @@
+<GREETING>
+
+You have CPU job(s) that have been running for more than <MINUTES-1ST> minutes but appear to
+not be using their CPU-cores:
+
+<TABLE>
+
+CPU-Util is the CPU-time used divided by the CPU-time allocated (cores times hours).
+
+Your jobs will be AUTOMATICALLY CANCELLED if they are found to not be using the
+CPU-cores for <CANCEL-HRS> hours. For more information see the utilization policies:
+
+    https://your-institution.edu/KB/utilization-policies
+
+Please consider cancelling the job(s) listed above by using the "scancel" command:
+
+<SCANCEL>
+
+Run the "jobstats" command to see the CPU utilization:
+
+<JOBSTATS>
+
+Replying to this automated email will open a support ticket with Research
+Computing.

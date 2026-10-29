@@ -243,6 +243,7 @@ def read_config_file(config_file: Optional[str],
 def display_alerts(cfg: dict) -> str:
     """Return a listing of the alerts found in the configuration file."""
     alerts = ["cancel-zero-gpu-jobs",
+              "cancel-zero-cpu-jobs",
               "zero-util-gpu-hours",
               "low-gpu-efficiency",
               "too-much-cpu-mem-per-gpu",
@@ -436,6 +437,8 @@ NO_STORED_STATS_NEEDED = {
     # Builds its own statistics by querying Prometheus for jobs that are still
     # running, and overwrites the admincomment column with the result.
     "cancel_zero_gpu_jobs",
+    # Same, using one bulk Prometheus query for CPU-time per window.
+    "cancel_zero_cpu_jobs",
     # Pure sacct aggregates.
     "usage_overview",
     "usage_by_slurm_account",

@@ -1,0 +1,9 @@
+<GREETING>
+
+This is a second warning. The job(s) below will be cancelled in about <SAMPLING> minutes
+unless CPU activity is detected:
+
+<TABLE>
+
+Replying to this automated email will open a support ticket with Research
+Computing.

@@ -176,6 +176,7 @@ def test_cancellation_alert_does_not_fetch():
     """It builds its own statistics from Prometheus for running jobs. This is
        the case that matters: the cancellation cron fires every few minutes."""
     assert not needs_stored_stats(make_args(cancel_zero_gpu_jobs=True))
+    assert not needs_stored_stats(make_args(cancel_zero_cpu_jobs=True))
 
 
 def test_sacct_only_reports_do_not_fetch():

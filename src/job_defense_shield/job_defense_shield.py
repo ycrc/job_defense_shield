@@ -21,6 +21,7 @@ from .db_handler import ShieldDBHandler
 from .druid_handler import ShieldDruidHandler
 
 from .alert.cancel_zero_gpu_jobs import CancelZeroGpuJobs
+from .alert.cancel_zero_cpu_jobs import CancelZeroCpuJobs
 from .alert.gpu_model_too_powerful import GpuModelTooPowerful
 from .alert.zero_util_gpu_hours import ZeroUtilGPUHours
 from .alert.excess_cpu_memory import ExcessCPUMemory
@@ -47,6 +48,8 @@ def main():
     parser = argparse.ArgumentParser(description='Job Defense Shield')
     parser.add_argument('--cancel-zero-gpu-jobs', action='store_true', default=False,
                         help='Cancel running jobs with zero GPU utilization')
+    parser.add_argument('--cancel-zero-cpu-jobs', action='store_true', default=False,
+                        help='Cancel running jobs with idle CPU-cores')
     parser.add_argument('--zero-util-gpu-hours', action='store_true', default=False,
                         help='Identify users with the most zero GPU utilization hours')
     parser.add_argument('--zero-cpu-utilization', action='store_true', default=False,
@@ -149,7 +152,7 @@ def main():
     is_workday = WorkdayFactory(holidays_file).create_workday(workday_method).is_workday()
     if not is_workday:
         print("INFO: Today is not a workday. Emails to users and administrators will not")
-        print("      be sent except for the cancellation of GPU jobs at 0% utilization. To")
+        print("      be sent except for the cancellation of jobs with idle GPUs or CPUs. To")
         print("      force emails, modify config.yaml with 'workday-method: always'")
     if cfg["verbose"]:
         print(display_alerts(cfg))
@@ -173,6 +176,11 @@ def main():
             show_history_of_emails_sent(violation_logs_path,
                                         "cancel_zero_gpu_jobs",
                                         "CANCEL JOBS WITH ZERO GPU UTILIZATION",
+                                        args.days)
+        if args.cancel_zero_cpu_jobs:
+            show_history_of_emails_sent(violation_logs_path,
+                                        "cancel_zero_cpu_jobs",
+                                        "CANCEL JOBS WITH IDLE CPU-CORES",
                                         args.days)
         if args.zero_util_gpu_hours:
             show_history_of_emails_sent(violation_logs_path,
@@ -426,6 +434,26 @@ def main():
                 cancel_gpu.create_emails(greeting_method)
                 cancel_gpu.send_emails_to_users()
                 cancel_gpu.cancel_jobs()
+
+    #####################################
+    ## CANCEL JOBS WITH IDLE CPU-CORES ##
+    #####################################
+    if args.cancel_zero_cpu_jobs:
+        alerts = [alert for alert in cfg.keys() if "cancel-zero-cpu-jobs" in alert]
+        for alert in alerts:
+            params = cfg[alert]
+            if "enabled" in params and not params["enabled"]:
+                continue
+            params.update(sys_cfg)
+            cancel_cpu = CancelZeroCpuJobs(df,
+                                           days_between_emails=1,
+                                           violation="cancel_zero_cpu_jobs",
+                                           vpath=violation_logs_path,
+                                           **params)
+            if args.email:
+                cancel_cpu.create_emails(greeting_method)
+                cancel_cpu.send_emails_to_users()
+                cancel_cpu.cancel_jobs()
 
 
     ################################

@@ -49,6 +49,35 @@ cancel-zero-gpu-jobs-1:
   warnings_to_admin: False
 
 
+#############################################
+## CANCEL JOBS WITH IDLE CPU-CORES (ALERT) ##
+#############################################
+# Only jobs with no GPUs and at least min_cores CPU-cores are considered.
+# A job is idle if it used util_thres percent or less of its allocated
+# CPU-time (cores x seconds) over the window. do_not_cancel: True is a dry
+# run: nothing is cancelled and the emails go to admin_emails only.
+cancel-zero-cpu-jobs-1:
+  cluster: stellar
+  partitions:
+    - cpu
+  sampling_period_minutes: 15  # minutes (use same for cron)
+  first_warning_minutes:   60  # minutes
+  cancel_minutes:         120  # minutes
+  email_file_first_warning:  "cancel_cpu_jobs_warning_1.txt"
+  email_file_cancel:         "cancel_cpu_jobs_scancel_3.txt"
+  sliding_warning_minutes: 120  # minutes
+  sliding_cancel_minutes:  240  # minutes
+  email_file_sliding_warning: "cancel_cpu_jobs_sliding_warning.txt"
+  email_file_sliding_cancel:  "cancel_cpu_jobs_sliding_cancel.txt"
+  jobid_cache_path: /usr/local/job_defense_shield/
+  util_thres: 1.0  # percent of the allocated CPU-time
+  min_cores:    2  # count
+  do_not_cancel: True
+  warnings_to_admin: True
+  admin_emails:
+    - admin@institution.edu
+
+
 #########################################
 ## GPU-HOURS AT 0% UTILIZATION (ALERT) ##
 #########################################

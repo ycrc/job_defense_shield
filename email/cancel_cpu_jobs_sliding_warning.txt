@@ -1,0 +1,22 @@
+<GREETING>
+
+You have job(s) that have not used their CPU-cores for the last <WARNING-HRS> hours:
+
+<TABLE>
+
+CPU-Util is the CPU-time used divided by the CPU-time allocated over the last
+<WARNING-HRS> hours.
+
+These jobs will be AUTOMATICALLY CANCELLED if they are found to not be using the
+CPU-cores for a period of <CANCEL-HRS> hours.
+
+Please consider cancelling the job(s) listed above by using the "scancel" command:
+
+<SCANCEL>
+
+Run the "jobstats" command to see the CPU utilization:
+
+<JOBSTATS>
+
+Replying to this automated email will open a support ticket with Research
+Computing.
